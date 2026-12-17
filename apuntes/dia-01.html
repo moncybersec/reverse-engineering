@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es-AR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse Engineering desde cero · Día 1 · Mon Patiño</title>
+<style>
+:root{color-scheme:dark;--bg:#141017;--ink:#fff3f8;--muted:#d9c2cf;--pink:#ff82b8;--edge:#674354;--panel:#211822;--code:#100c14;--soft:#fbd5e7}
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif} a{color:var(--pink);text-underline-offset:.18em}button,select{font:inherit}button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:3px}p{margin:.6rem 0 1rem}h1,h2,h3{line-height:1.12;letter-spacing:-.028em;margin:.3rem 0 1rem}h1{font-size:clamp(2.8rem,8vw,6.2rem);max-width:12ch}h2{font-size:clamp(1.65rem,4.1vw,2.7rem)} h3{font-size:1.25rem;margin-top:1.5rem} ul,ol{padding-left:1.45rem} li+li{margin-top:.36rem}
+header{border-top:6px solid var(--pink);border-bottom:1px solid var(--edge);background:radial-gradient(ellipse at top right,#422039 0,transparent 60%),var(--bg)}.hero{max-width:1270px;padding:clamp(2rem,7vw,6rem) clamp(1rem,5vw,4rem);margin:auto}.mono,.eyebrow,code,pre,kbd{font-family:ui-monospace,Consolas,monospace}.eyebrow{color:var(--pink);font-size:.86rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750}.lead{font-size:clamp(1.13rem,2.5vw,1.45rem);color:var(--soft);max-width:55ch}.muted,small{color:var(--muted)}.badge{display:inline-block;border:1px solid var(--edge);padding:.26rem .72rem;margin:.2rem .28rem .2rem 0;border-radius:100px;color:var(--muted);font-size:.85rem}.jump{display:inline-block;margin-top:1rem;background:var(--pink);color:#24101e;font-weight:750;padding:.65rem 1rem;border-radius:7px;text-decoration:none}
+.layout{max-width:1270px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(1rem,5vw,4rem);padding:2rem clamp(1rem,5vw,4rem);margin:auto}nav{align-self:start;position:sticky;top:1.25rem}nav a{display:block;padding:.48rem .1rem;border-bottom:1px solid #49313d;text-decoration:none}nav a:hover{text-decoration:underline}nav a:focus-visible{border-radius:3px}main{min-width:0}section{margin:0 0 3rem;padding:0 0 2.2rem;border-bottom:1px solid var(--edge)}section:last-child{border:0}.callout{border-left:4px solid var(--pink);padding:.75rem 1rem;background:var(--panel);margin:1rem 0}.qa{margin-top:1.15rem}summary{cursor:pointer;font-weight:720;color:var(--pink);padding:.32rem 0}details{border-top:1px solid var(--edge);padding:.6rem .15rem;margin:.75rem 0}details p:last-child{margin-bottom:.5rem}.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:.65rem;margin:1.25rem 0}.node{border:1px solid var(--edge);border-radius:8px;padding:.9rem;background:var(--panel)}.node b{color:var(--pink);font-size:1.03rem}.node p{margin:.4rem 0 0}.ex{border:1px solid var(--edge);background:var(--code);padding:.9rem 1rem;border-radius:8px;margin:.8rem 0;overflow:auto}pre{margin:0;line-height:1.55;tab-size:4}pre.notes{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:inherit;font-size:.92rem}code{color:var(--soft)} table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.94rem}caption{text-align:left;font-weight:720;color:var(--soft);margin-bottom:.45rem}th,td{padding:.52rem .65rem;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}thead th{color:var(--pink);background:var(--panel)}tbody th{font-weight:600}.scroll{overflow-x:auto}.mono-cell td:not(:first-child){font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}.table-small{max-width:760px}.steps button{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:.5rem .75rem;margin:.2rem .2rem .2rem 0;cursor:pointer;min-height:44px}.steps button:disabled{opacity:.45;cursor:default}.steps button:not(:disabled):hover{border-color:var(--pink)}.state{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.48rem;margin:.65rem 0}.state div{padding:.55rem;background:var(--panel);border:1px solid var(--edge);border-radius:5px}.state dt{font: .83rem ui-monospace,monospace;color:var(--muted)} .state dd{margin:.25rem 0 0;font:700 1.25rem ui-monospace,monospace}.state div[data-changed=true]{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}.hint{font-size:.88rem;color:var(--muted)}.credits{font-size:.9rem;color:var(--muted)}.exam-q{font-weight:650;margin-bottom:0}.skip{position:absolute;left:-999rem}.skip:focus{left:1rem;top:.5rem;padding:.5rem;background:var(--bg);z-index:2}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{position:static}nav .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .7rem}}@media(max-width:380px){nav .links{grid-template-columns:1fr}th,td{padding:.42rem .3rem}}
+@media print{ :root{color-scheme:light;--bg:#fff;--panel:#f9eef4;--ink:#151017;--muted:#45303d;--edge:#b99dab;--pink:#82244c;--soft:#35142a;--code:#f6edf4}header{background:white}.layout{display:block;padding:.4rem}.hero{padding:1rem}nav,.jump,.steps,.skip{display:none}section{break-inside:auto}h2,h3{break-after:avoid}a{color:inherit}}
+</style>
+<a class="skip" href="#intro">Ir a los apuntes</a>
+<header><div class="hero"><div class="eyebrow">@mon.cybersec / Cuaderno de estudio / Día 1</div>
+<h1>Reverse Engineering desde cero</h1>
+<p class="lead">Abrís la calculadora, hacés 7 + 3 y te da 10. ¿Dónde estaba ese 10 antes de que apareciera en pantalla?</p>
+<p><span class="badge">Desde cero</span><span class="badge">Sin instalar nada</span><span class="badge">5 lecciones + práctica integradora</span></p>
+<a class="jump" href="#intro">Empezá por el ejemplo</a></div></header>
+<div class="layout"><nav aria-label="Índice"><div class="eyebrow">Índice</div><div class="links">
+<a href="#intro">00 · Antes de empezar</a><a href="#programa">01 · Programa, proceso e hilo</a>
+<a href="#memoria">02 · CPU, RAM y SSD</a><a href="#registros">03 · Direcciones y registros</a>
+<a href="#ciclo">04 · Fetch, Decode, Execute</a><a href="#codigo">05 · De C a los bytes</a>
+<a href="#traza">Práctica · Seguí los cambios</a><a href="#chequeo">Repaso final</a>
+</div></nav><main>
+<section id="intro"><div class="eyebrow">00 / Antes de empezar</div><h2>¿De dónde salió el 10?</h2>
+<p>La calculadora te muestra el resultado, pero no las instrucciones que siguió para llegar ahí. Hacer <strong>reversing</strong> (ingeniería inversa) es analizar un programa ya hecho para entender cómo funciona. Para empezar, quedate con esta pregunta: <strong>¿qué instrucción hizo la suma y dónde dejó el resultado?</strong></p>
+<p>Voy a usar la misma suma en una calculadora simplificada. Al final vas a leer el ejemplo en assembly y ver qué cambia después de cada instrucción. No necesitás saber C ni instalar nada.</p>
+<div class="callout">Antes de mirar la respuesta, decí qué valor esperás ver y dónde. Si tu respuesta es «da 10», falta una parte: <strong>¿dónde quedó ese 10?</strong></div></section>
+<section id="programa"><div class="eyebrow">01.01 / Conceptos</div><h2>¿Qué arranca cuando abrís un .exe?</h2>
+<p>Antes de que hagas doble clic, <code>calculadora.exe</code> ya está en el disco. Es el <strong>archivo ejecutable</strong>: contiene instrucciones y datos del programa. Cuando lo abrís, Windows inicia una instancia del programa. Eso es un <strong>proceso</strong>.</p>
+<div class="flow" aria-label="Relación entre programa, proceso e hilo"><div class="node"><b>Programa</b><p>En este ejemplo, las instrucciones y los datos guardados en <code>calculadora.exe</code>.</p></div><div class="node"><b>Proceso</b><p>La instancia que está corriendo. Tiene un identificador (<strong>PID</strong>) y su propio espacio de direcciones.</p></div><div class="node"><b>Hilo</b><p>Una unidad de ejecución del proceso. El sistema operativo decide cuándo le toca usar la CPU.</p></div></div>
+<p>Un proceso puede tener varios hilos. Los hilos comparten el espacio de direcciones del proceso. Cada hilo tiene su propio estado de registros y su propia <strong>pila</strong> (<em>stack</em>), una zona de memoria que usa, por ejemplo, cuando llama a una función.</p>
+<details class="qa"><summary>Chequeo rápido: dos procesos arrancan desde el mismo .exe. ¿Tienen el mismo PID?</summary><p>No. El archivo puede ser el mismo; cada proceso es una instancia distinta y tiene su propio PID mientras existe.</p></details></section>
+<section id="memoria"><div class="eyebrow">01.02 / Componentes</div><h2>¿Dónde queda el 10?</h2>
+<p>La CPU hace la suma. Para saber si vas a encontrar el 10 después de apagar la compu, fijate si lo guardaste en un archivo.</p>
+<div class="scroll"><table><caption>Qué hace cada componente en nuestro ejemplo</caption><thead><tr><th scope="col">Componente</th><th scope="col">Qué hace</th><th scope="col">En la calculadora</th></tr></thead><tbody>
+<tr><th scope="row">CPU</th><td>Ejecuta instrucciones. Dentro de la CPU, la unidad aritmético-lógica (ALU) es la parte que realiza operaciones como sumar.</td><td>Realiza la suma.</td></tr>
+<tr><th scope="row">RAM</th><td>Mantiene temporalmente código y datos en uso. Es volátil: si deja de recibir energía, pierde el contenido.</td><td>Puede contener datos que la calculadora necesita mientras funciona.</td></tr>
+<tr><th scope="row">SSD</th><td>Almacena archivos de forma persistente.</td><td>Conserva el <code>.exe</code>. Si guardás el resultado en <code>resultado.txt</code>, también conserva ese archivo.</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>Ver el 10 en pantalla no significa que se haya guardado.</strong> Si queda solo en memoria, lo perdés al apagar. El <code>.exe</code> sigue en el SSD y lo podés volver a abrir.</div>
+<details class="qa"><summary>Chequeo rápido: guardaste el 10 en un archivo y apagaste. ¿Qué quedó guardado?</summary><p><code>resultado.txt</code> y el <code>.exe</code>. Los dos están en el SSD, que conserva los archivos aunque apagues la compu.</p></details></section>
+<section id="registros"><div class="eyebrow">01.03 / Assembly</div><h2>La dirección no es el dato</h2>
+<p>Un <strong>registro</strong> guarda un valor dentro del procesador. En los ejemplos vas a usar tres registros de 32 bits de la familia x86: <code>EAX</code>, <code>EBX</code> y <code>ECX</code>. Cada uno tiene su propio valor.</p>
+<p>Leé <code>MOV EAX, 7</code> así: «copiá el 7 a EAX». <code>MOV</code> indica la operación. Sus <strong>operandos</strong> son <code>EAX</code>, el destino, y <code>7</code>, el valor que copiás. En la sintaxis Intel que usamos acá, el destino va primero.</p>
+<div class="ex"><pre><code>MOV EAX, 7          ; copia el número 7 a EAX
+MOV ECX, EAX        ; copia el valor actual de EAX a ECX
+MOV EAX, [0x3000]   ; lee de memoria y copia el dato a EAX</code></pre></div>
+<p>Mirá la tercera línea. <code>0x3000</code> te dice <strong>de dónde leer</strong>; no te dice qué hay ahí. El prefijo <code>0x</code> indica que el número está en hexadecimal. Como <code>EAX</code> tiene 32 bits, la instrucción lee cuatro bytes a partir de esa dirección. Si esos bytes representan el 7, <strong>EAX recibe 7</strong>.</p>
+<details class="qa"><summary>Chequeo rápido: en la misma dirección ahora hay un 12. ¿Qué cambia?</summary><p>EAX recibe 12 cuando volvés a ejecutar la lectura. La dirección es la misma. En este ejemplo, leer no cambia lo que hay guardado ahí.</p></details>
+<details><summary>¿Qué significa que una dirección sea virtual?</summary><p><code>0x3000</code> es una dirección de ejemplo. En Windows, cada proceso tiene su propio espacio de direcciones virtuales. Dos procesos pueden usar el mismo número de dirección y estar leyendo datos distintos. Acá seguimos un solo proceso y damos por hecho que la lectura está permitida.</p></details></section>
+<section id="ciclo"><div class="eyebrow">01.04 / Ciclo de instrucción</div><h2>La CPU ya leyó la instrucción. ¿Ya sumó?</h2>
+<p>Tenés <code>EAX = 7</code> y <code>EBX = 3</code>. La próxima línea es <code>ADD EAX, EBX</code>. Seguí el 7: ¿en qué momento pasa a valer 10?</p>
+<div class="flow"><div class="node"><b>1. Fetch · Buscar la instrucción</b><p>En el modelo simple, la CPU usa el puntero de instrucción para ubicar y leer los bytes de la próxima instrucción.</p></div><div class="node"><b>2. Decode · Decodificar</b><p>Identifica que tiene que sumar y qué registros intervienen. En nuestro ejemplo, EAX todavía vale 7.</p></div><div class="node"><b>3. Execute · Ejecutar</b><p>Realiza la suma. Una vez aplicada la instrucción, EAX vale 10 y EBX sigue valiendo 3.</p></div></div>
+<p class="hint">Estas etapas muestran el orden lógico. En una CPU real, las etapas de distintas instrucciones se pueden superponer. <code>EIP</code> y <code>RIP</code> son los nombres del puntero de instrucción para x86 de 32 y 64 bits, respectivamente.</p>
+<details class="qa"><summary>Chequeo rápido: la CPU ya decodificó ADD. ¿EAX vale 7 o 10?</summary><p>7. La CPU ya identificó la operación, pero todavía no aplicó el resultado. Si pausás el programa antes del <code>ADD</code> en un debugger (depurador), ves el valor anterior.</p></details></section>
+<section id="codigo"><div class="eyebrow">01.05 / Representaciones</div><h2>Lo que escribís y lo que ejecuta la CPU</h2>
+<p>En C, <code>return 10;</code> significa «devolvé el valor 10». La CPU ejecuta <strong>código máquina</strong>: instrucciones codificadas en bytes. El <strong>assembly</strong> (lenguaje ensamblador) te permite leer esas mismas instrucciones en texto.</p>
+<div class="scroll"><table><caption>Tres formas de ver una función que devuelve 10</caption><thead><tr><th scope="col">Representación</th><th scope="col">Ejemplo x86</th></tr></thead><tbody>
+<tr><th scope="row">Código fuente (C)</th><td><code>int diez(void) { return 10; }</code></td></tr>
+<tr><th scope="row">Assembly (Intel)</th><td><code>mov eax, 10</code><br><code>ret</code></td></tr>
+<tr><th scope="row">Código máquina (hex)</th><td><code>B8 0A 00 00 00 C3</code></td></tr>
+</tbody></table></div>
+<p class="hint">En este ejemplo, <code>mov eax, 10</code> deja el valor de retorno en <code>EAX</code> y <code>ret</code> vuelve a la instrucción que sigue a la llamada. Los seis bytes corresponden a esa función, no al <code>.exe</code> completo. Otro compilador u otra configuración de optimización puede generar instrucciones distintas. Cada par de dígitos hexadecimales representa un byte.</p>
+<div class="flow"><div class="node"><b>Al generar el ejecutable</b><p>El compilador traduce el código en C. El ensamblador convierte las instrucciones de assembly en código máquina. El <em>linker</em> (enlazador) combina los archivos objeto y resuelve referencias entre ellos y las bibliotecas. Cuando abrís el ejecutable, el sistema operativo lo prepara para correr.</p></div><div class="node"><b>Al analizarlo</b><p>Un desensamblador te muestra las instrucciones en assembly a partir de los bytes. Un descompilador (<em>decompiler</em>) reconstruye una versión aproximada en pseudocódigo. Te sirve para entender qué hace la función, pero no necesariamente recupera los nombres de variables ni el código fuente original.</p></div></div>
+<p><strong>Análisis estático:</strong> inspeccionás el archivo o las instrucciones sin ejecutar el programa. <strong>Análisis dinámico:</strong> observás cómo se comporta mientras corre, por ejemplo viendo los registros con un debugger. IDA es una de las herramientas que te dejan ver el desensamblado. Para este ejercicio no la necesitás.</p>
+<details class="qa"><summary>Chequeo rápido: ¿podés saber si alguien escribió return 10 o return 7 + 3?</summary><p>No siempre. Un compilador puede resolver la suma de antemano y generar el mismo código máquina para las dos variantes. Podés inferir que la función devuelve 10; cómo estaba escrito el original es otra pregunta.</p></details></section>
+<section id="traza"><div class="eyebrow">Cierre del Día 1 / Ejercicio</div><h2>Seguí una instrucción por vez</h2>
+<p>Estado inicial: en <code>0x3000</code> hay un 7 y en <code>0x3004</code> hay un 0. EAX y ECX arrancan en 0. EBX vale 3. Antes de avanzar, fijate <strong>qué va a cambiar y qué va a quedar igual</strong>.</p>
+<div class="ex"><pre><code>1  MOV EAX, [0x3000]   ; lectura: carga el 7
+2  ADD EAX, EBX        ; suma: guarda el resultado en EAX
+3  MOV ECX, EAX        ; copia: ECX recibe el valor actual de EAX
+4  SUB EAX, 4          ; resta: cambia EAX
+5  MOV [0x3004], EAX   ; escritura: guarda EAX en memoria</code></pre></div>
+<div class="steps" id="sim" hidden><button id="back" type="button">← Paso anterior</button><button id="forward" type="button">Ejecutar línea →</button><button id="reset" type="button">Reiniciar</button>
+<p id="stage" role="status" aria-live="polite"></p><dl class="state" id="state"><div><dt>EAX</dt><dd>0</dd></div><div><dt>EBX</dt><dd>3</dd></div><div><dt>ECX</dt><dd>0</dd></div><div><dt>[0x3000]</dt><dd>7</dd></div><div><dt>[0x3004]</dt><dd>0</dd></div></dl>
+<p class="hint">Es una simulación. No necesitás ejecutar assembly para probarlo.</p></div>
+<details><summary>Ver la traza completa y por qué cambia cada valor</summary>
+<div class="scroll"><table class="mono-cell"><caption>Estado después de cada línea</caption><thead><tr><th scope="col">Estado</th><th scope="col">EAX</th><th scope="col">EBX</th><th scope="col">ECX</th><th scope="col">[0x3000]</th><th scope="col">[0x3004]</th></tr></thead><tbody>
+<tr><th scope="row">Inicial</th><td>0</td><td>3</td><td>0</td><td>7</td><td>0</td></tr>
+<tr><th scope="row">1. Lectura</th><td>7</td><td>3</td><td>0</td><td>7</td><td>0</td></tr>
+<tr><th scope="row">2. Suma</th><td>10</td><td>3</td><td>0</td><td>7</td><td>0</td></tr>
+<tr><th scope="row">3. Copia</th><td>10</td><td>3</td><td>10</td><td>7</td><td>0</td></tr>
+<tr><th scope="row">4. Resta</th><td>6</td><td>3</td><td>10</td><td>7</td><td>0</td></tr>
+<tr><th scope="row">5. Escritura</th><td>6</td><td>3</td><td>10</td><td>7</td><td>6</td></tr>
+</tbody></table></div><p>La línea 3 copia el 10 que EAX tiene <em>en ese momento</em>. Después podés cambiar EAX sin cambiar ECX. Y en la última línea los corchetes están en el <strong>destino</strong>, así que estamos escribiendo en memoria. Si te da 6 en ECX, revisá el orden: primero copiaste el 10 a ECX y recién después le restaste 4 a EAX.</p></details></section>
+<section id="chequeo"><div class="eyebrow">Repaso / Sin mirar</div><h2>¿Qué te quedó del Día 1?</h2>
+<p>Contestá antes de abrir la respuesta. Si hay una que no te sale, volvé a esa parte, no a toda la clase.</p>
+<details><summary>1. ¿Qué diferencia hay entre un archivo .exe, un proceso y un hilo?</summary><p>El .exe es el archivo guardado en disco. El proceso es una instancia del programa con sus propios recursos. Un hilo es una unidad de ejecución dentro de ese proceso.</p></details>
+<details><summary>2. Si apago la compu, ¿por qué puedo volver a abrir la calculadora?</summary><p>Porque su archivo está en almacenamiento persistente. Eso es distinto de que la sesión anterior siga abierta o de que el resultado de la suma se haya guardado.</p></details>
+<details><summary>3. Si [0x5000] contiene 12, ¿qué deja MOV EAX, [0x5000] en EAX?</summary><p>12, siempre que el acceso sea válido y los cuatro bytes que empiezan ahí representen el 12 (EAX lee 32 bits). <code>0x5000</code> indica de dónde se lee, no qué número se obtiene.</p></details>
+<details><summary>4. En ADD EAX, EBX, ¿cuándo cambia EAX?</summary><p>Cuando la suma se ejecuta y su resultado se escribe en EAX. Leer o decodificar los bytes todavía no cambia ese registro.</p></details>
+<details><summary>5. ¿Qué diferencia hay entre desensamblar y descompilar?</summary><p>Desensamblar muestra instrucciones de assembly; descompilar intenta expresarlas como pseudocódigo de más alto nivel. Ninguno te garantiza recuperar el código fuente original.</p></details>
+<details><summary>6. Si EAX vale 9, lo copiás a ECX y después le restás 2 a EAX, ¿cuánto vale ECX?</summary><p>9. EAX queda en 7, pero ECX conserva la copia. Si ahora ejecutás <code>MOV [0x5004], EAX</code>, escribís el 7 en memoria; eso tampoco altera ECX.</p></details>
+<div class="callout">Antes de pasar a números binarios, identificá las dos instrucciones que explican por qué <strong>EAX termina en 6 y ECX en 10</strong>.</div></section>
+
+<p class="credits">Apuntes personales de Mon Patiño, a partir de su práctica del Día 1. Ejemplos didácticos adaptados.</p>
+</main></div>
+<script>
+(()=>{const q=id=>document.getElementById(id);const sim=q('sim');sim.hidden=false;
+const states=[
+[0,3,0,7,0,'Inicio: antes de ejecutar MOV.'],
+[7,3,0,7,0,'Línea 1: leímos el 7 de 0x3000 y cambió EAX.'],
+[10,3,0,7,0,'Línea 2: EAX recibe la suma. EBX sigue en 3.'],
+[10,3,10,7,0,'Línea 3: ECX recibe una copia del 10.'],
+[6,3,10,7,0,'Línea 4: EAX baja a 6. La copia en ECX sigue en 10.'],
+[6,3,10,7,6,'Línea 5: escribimos 6 en 0x3004. EAX, EBX y ECX no cambian.']];
+const fields=[...q('state').querySelectorAll('div')];let step=0;
+function show(i){step=Math.max(0,Math.min(i,states.length-1));const a=states[step],before=states[Math.max(0,step-1)];fields.forEach((el,j)=>{el.querySelector('dd').textContent=a[j];el.dataset.changed=String(a[j]!==before[j])});q('stage').textContent=a[5];q('back').disabled=step===0;q('forward').disabled=step===states.length-1}
+q('back').addEventListener('click',()=>show(step-1));q('forward').addEventListener('click',()=>show(step+1));q('reset').addEventListener('click',()=>show(0));show(0);
+})();
+</script></html>
