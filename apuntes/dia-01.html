@@ -3,13 +3,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reverse Engineering desde cero · Módulo 0 · Computer Architecture · Día 1</title>
 <style>
-:root{color-scheme:dark;--bg:#141017;--ink:#fff3f8;--muted:#d9c2cf;--pink:#ff82b8;--edge:#674354;--panel:#211822;--code:#100c14;--soft:#fbd5e7}
-*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,sans-serif} a{color:var(--pink);text-underline-offset:.18em}button,select{font:inherit}button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:3px}p{margin:.6rem 0 1rem}h1,h2,h3{line-height:1.12;letter-spacing:-.028em;margin:.3rem 0 1rem}h1{font-size:clamp(2.8rem,8vw,6.2rem);max-width:18ch;overflow-wrap:anywhere}h2{font-size:clamp(1.65rem,4.1vw,2.7rem)} h3{font-size:1.25rem;margin-top:1.5rem} ul,ol{padding-left:1.45rem} li+li{margin-top:.36rem}
-header{border-top:6px solid var(--pink);border-bottom:1px solid var(--edge);background:radial-gradient(ellipse at top right,#422039 0,transparent 60%),var(--bg)}.hero{max-width:1270px;padding:clamp(2rem,7vw,6rem) clamp(1rem,5vw,4rem);margin:auto}.mono,.eyebrow,code,pre,kbd{font-family:ui-monospace,Consolas,monospace}.eyebrow{color:var(--pink);font-size:.86rem;letter-spacing:.1em;text-transform:uppercase;font-weight:750}.lead{font-size:clamp(1.13rem,2.5vw,1.45rem);color:var(--soft);max-width:55ch}.muted,small{color:var(--muted)}.badge{display:inline-block;border:1px solid var(--edge);padding:.26rem .72rem;margin:.2rem .28rem .2rem 0;border-radius:100px;color:var(--muted);font-size:.85rem}.jump{display:inline-block;margin-top:1rem;background:var(--pink);color:#24101e;font-weight:750;padding:.65rem 1rem;border-radius:7px;text-decoration:none}
-.layout{max-width:1270px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(1rem,5vw,4rem);padding:2rem clamp(1rem,5vw,4rem);margin:auto}nav{align-self:start;position:sticky;top:1.25rem}nav a{display:block;padding:.48rem .1rem;border-bottom:1px solid #49313d;text-decoration:none}nav a:hover{text-decoration:underline}nav a:focus-visible{border-radius:3px}main{min-width:0}section{margin:0 0 3rem;padding:0 0 2.2rem;border-bottom:1px solid var(--edge)}section:last-child{border:0}.callout{border-left:4px solid var(--pink);padding:.75rem 1rem;background:var(--panel);margin:1rem 0}.qa{margin-top:1.15rem}summary{cursor:pointer;font-weight:720;color:var(--pink);padding:.32rem 0}details{border-top:1px solid var(--edge);padding:.6rem .15rem;margin:.75rem 0}details p:last-child{margin-bottom:.5rem}.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:.65rem;margin:1.25rem 0}.node{border:1px solid var(--edge);border-radius:8px;padding:.9rem;background:var(--panel)}.node b{color:var(--pink);font-size:1.03rem}.node p{margin:.4rem 0 0}.ex{border:1px solid var(--edge);background:var(--code);padding:.9rem 1rem;border-radius:8px;margin:.8rem 0;overflow:auto}pre{margin:0;line-height:1.55;tab-size:4}pre.notes{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:inherit;font-size:.92rem}code{color:var(--soft)} table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.94rem}caption{text-align:left;font-weight:720;color:var(--soft);margin-bottom:.45rem}th,td{padding:.52rem .65rem;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}thead th{color:var(--pink);background:var(--panel)}tbody th{font-weight:600}.scroll{overflow-x:auto}.mono-cell td:not(:first-child){font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}.table-small{max-width:760px}.steps button{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:.5rem .75rem;margin:.2rem .2rem .2rem 0;cursor:pointer;min-height:44px}.steps button:disabled{opacity:.45;cursor:default}.steps button:not(:disabled):hover{border-color:var(--pink)}.state{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.48rem;margin:.65rem 0}.state div{padding:.55rem;background:var(--panel);border:1px solid var(--edge);border-radius:5px}.state dt{font: .83rem ui-monospace,monospace;color:var(--muted)} .state dd{margin:.25rem 0 0;font:700 1.25rem ui-monospace,monospace}.state div[data-changed=true]{border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}.hint{font-size:.88rem;color:var(--muted)}.credits{font-size:.9rem;color:var(--muted)}.exam-q{font-weight:650;margin-bottom:0}.skip{position:absolute;left:-999rem}.skip:focus{left:1rem;top:.5rem;padding:.5rem;background:var(--bg);z-index:2}
-@media(max-width:760px){.layout{grid-template-columns:1fr}nav{position:static}nav .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .7rem}}@media(max-width:380px){nav .links{grid-template-columns:1fr}th,td{padding:.42rem .3rem}}
-@media print{ :root{color-scheme:light;--bg:#fff;--panel:#f9eef4;--ink:#151017;--muted:#45303d;--edge:#b99dab;--pink:#82244c;--soft:#35142a;--code:#f6edf4}header{background:white}.layout{display:block;padding:.4rem}.hero{padding:1rem}nav,.jump,.steps,.skip{display:none}section{break-inside:auto}h2,h3{break-after:avoid}a{color:inherit}}
-.module-subtitle{font-size:clamp(1.2rem,4vw,2rem);color:var(--pink);margin:0 0 .85rem}
+:root{color-scheme:dark;--bg:#111114;--fg:#efeff0;--muted:#bcb9bd;--line:#46434a;--pink:#ff96c5;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.65 var(--mono)}
+a{color:var(--pink);text-underline-offset:.2em}a:hover{color:#fff}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+
+:root{--ink:var(--fg);--edge:var(--line);--soft:#ffc9df;--panel:#19191d;--code:#0d0d10}
+h1,h2,h3{line-height:1.25;margin:.25rem 0 .85rem}h1{font-size:clamp(1.85rem,5.5vw,3rem)}h2{font-size:clamp(1.25rem,3.1vw,1.7rem)}h3{font-size:1.08rem}.module-subtitle{color:var(--pink)}
+p{margin:.65rem 0 .9rem}header{border-bottom:1px solid var(--line)}.hero,.layout{width:min(108ch,calc(100% - 2rem));margin:auto}.hero{padding:1.8rem 0 1.25rem}.lead{max-width:74ch}
+.eyebrow,.hint,.credits,.badge{color:var(--muted);font-size:.89rem}.eyebrow{color:var(--pink)}.badge{display:inline-block;margin-right:1ch}.badge::before{content:"[ "}.badge::after{content:" ]"}
+.layout{display:grid;grid-template-columns:minmax(0,23ch) minmax(0,1fr);gap:2rem;padding:1.5rem 0 2rem}nav{align-self:start;position:sticky;top:1rem}nav a{display:block;padding:.35rem 0;color:var(--soft)}main{min-width:0}section{border-bottom:1px solid var(--line);margin-bottom:1.6rem;padding-bottom:1.15rem}
+.callout{border-left:2px solid var(--pink);padding:.25rem .8rem;margin:.9rem 0}.flow{margin:.85rem 0}.node{border-top:1px solid var(--line);padding:.5rem 0}.node:last-child{border-bottom:1px solid var(--line)}.node p{margin:.15rem 0}
+.ex,.debugger{border:1px solid var(--line);padding:.75rem;background:var(--code);margin:.8rem 0}.ex,.scroll,.listing{overflow:auto}pre{margin:0;font:inherit}code,button{font-family:inherit}code{color:var(--soft)}
+details{border-top:1px solid var(--line);padding:.48rem 0}summary{color:var(--pink);cursor:pointer}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.9rem}caption{text-align:left;color:var(--muted);margin:.45rem 0}th,td{border-bottom:1px solid var(--line);padding:.42rem .45rem;vertical-align:top}thead{color:var(--pink)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:var(--bg);padding:.5rem}
+.debugger{padding:0}.debugger h3{margin:0;padding:.62rem .75rem;border-bottom:1px solid var(--line);color:var(--pink)}.debugger h4{color:var(--muted);margin:0 0 .45rem;font-size:.87rem;font-weight:normal}
+.debugger-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.debugger-pane,.debugger-foot{padding:.7rem .75rem;min-width:0}.debugger-pane+.debugger-pane{border-left:1px solid var(--line)}.debugger-foot{border-top:1px solid var(--line)}
+.listing{list-style:none;padding:0;margin:0;font-size:.9rem}.listing li{white-space:pre;padding:.24rem .25rem}.listing [aria-current="step"]{background:#36222e;color:#fff}.listing .last .marker{color:var(--pink)}.marker{display:inline-block;width:3ch;color:var(--muted)}.addr{color:var(--muted);margin-right:1ch}
+.state{margin:0;font-size:.9rem}.state div{display:grid;grid-template-columns:minmax(9ch,1fr) auto 2ch;column-gap:.5ch;padding:.25rem 0}.state dd{margin:0}.state [data-changed="true"]{color:var(--pink);font-weight:bold}.change-mark{color:var(--pink)}
+.steps{display:flex;gap:.5rem;flex-wrap:wrap}.steps button{background:transparent;border:1px solid var(--line);color:var(--pink);font-size:.9rem;padding:.35rem .55rem;min-height:44px;cursor:pointer}.steps button:disabled{opacity:.5;cursor:default}.steps button:hover:not(:disabled){border-color:var(--pink)}#stage{margin:.55rem 0 0}#progress{color:var(--muted);margin:0 0 .4rem}.debugger-note{margin:.45rem 0 .75rem}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:1.4rem}nav{position:static}.links{display:flex;gap:0 .9rem;flex-wrap:wrap}}
+@media(max-width:570px){.debugger-grid{grid-template-columns:1fr}.debugger-pane+.debugger-pane{border-left:0;border-top:1px solid var(--line)}}
+@media print{:root{color-scheme:light;--bg:#fff;--fg:#111;--muted:#333;--line:#888;--pink:#802046;--soft:#222;--panel:#fff;--code:#fff}.hero,.layout{width:100%}.layout{display:block}nav,.jump,.steps,.skip,.debugger{display:none}h2,h3{break-after:avoid}}
 </style>
 <a class="skip" href="#intro">Ir a los apuntes</a>
 <header><div class="hero"><div class="eyebrow">@mon.cybersec / Cuaderno de estudio / Día 1</div>
@@ -22,7 +37,7 @@ header{border-top:6px solid var(--pink);border-bottom:1px solid var(--edge);back
 <a href="#intro">00 · Antes de empezar</a><a href="#programa">01 · Programa, proceso e hilo</a>
 <a href="#memoria">02 · CPU, RAM y SSD</a><a href="#registros">03 · Direcciones y registros</a>
 <a href="#ciclo">04 · Fetch, Decode, Execute</a><a href="#codigo">05 · De C a los bytes</a>
-<a href="#traza">Práctica · Seguí los cambios</a><a href="#chequeo">Repaso final</a>
+<a href="#traza">Práctica · Debugger</a><a href="#chequeo">Repaso final</a>
 </div></nav><main>
 <section id="intro"><div class="eyebrow">00 / Antes de empezar</div><h2>¿De dónde salió el 10?</h2>
 <p>La calculadora te muestra el resultado, pero no las instrucciones que siguió para llegar ahí. Hacer <strong>reversing</strong> (ingeniería inversa) es analizar un programa ya hecho para entender cómo funciona. Para empezar, quedate con esta pregunta: <strong>¿qué instrucción hizo la suma y dónde dejó el resultado?</strong></p>
@@ -69,14 +84,33 @@ MOV EAX, [0x3000]   ; lee de memoria y copia el dato a EAX</code></pre></div>
 <details class="qa"><summary>Chequeo rápido: ¿podés saber si alguien escribió return 10 o return 7 + 3?</summary><p>No siempre. Un compilador puede resolver la suma de antemano y generar el mismo código máquina para las dos variantes. Podés inferir que la función devuelve 10; cómo estaba escrito el original es otra pregunta.</p></details></section>
 <section id="traza"><div class="eyebrow">Cierre del Día 1 / Ejercicio</div><h2>Seguí una instrucción por vez</h2>
 <p>Estado inicial: en <code>0x3000</code> hay un 7 y en <code>0x3004</code> hay un 0. EAX y ECX arrancan en 0. EBX vale 3. Antes de avanzar, fijate <strong>qué va a cambiar y qué va a quedar igual</strong>.</p>
-<div class="ex"><pre><code>1  MOV EAX, [0x3000]   ; lectura: carga el 7
-2  ADD EAX, EBX        ; suma: guarda el resultado en EAX
-3  MOV ECX, EAX        ; copia: ECX recibe el valor actual de EAX
-4  SUB EAX, 4          ; resta: cambia EAX
-5  MOV [0x3004], EAX   ; escritura: guarda EAX en memoria</code></pre></div>
-<div class="steps" id="sim" hidden><button id="back" type="button">← Paso anterior</button><button id="forward" type="button">Ejecutar línea →</button><button id="reset" type="button">Reiniciar</button>
-<p id="stage" role="status" aria-live="polite"></p><dl class="state" id="state"><div><dt>EAX</dt><dd>0</dd></div><div><dt>EBX</dt><dd>3</dd></div><div><dt>ECX</dt><dd>0</dd></div><div><dt>[0x3000]</dt><dd>7</dd></div><div><dt>[0x3004]</dt><dd>0</dd></div></dl>
-<p class="hint">Es una simulación. No necesitás ejecutar assembly para probarlo.</p></div>
+<p class="hint debugger-note">Vista simulada de un debugger x86. A la izquierda, el desensamblado. A la derecha, los registros y dos posiciones de memoria. Los valores están en hexadecimal: <code>0000000A</code> equivale a 10.</p>
+<div class="debugger" id="sim" hidden aria-labelledby="debugger-title">
+<h3 id="debugger-title">$ debugger / paso a paso</h3>
+<div class="debugger-grid">
+<div class="debugger-pane"><h4>DESENSAMBLADO</h4>
+<ol class="listing" id="instructions"><li><span class="marker" aria-hidden="true">   </span><span class="addr">1</span><code>MOV EAX, [0x3000]</code></li>
+<li><span class="marker" aria-hidden="true">   </span><span class="addr">2</span><code>ADD EAX, EBX</code></li>
+<li><span class="marker" aria-hidden="true">   </span><span class="addr">3</span><code>MOV ECX, EAX</code></li>
+<li><span class="marker" aria-hidden="true">   </span><span class="addr">4</span><code>SUB EAX, 4</code></li>
+<li><span class="marker" aria-hidden="true">   </span><span class="addr">5</span><code>MOV [0x3004], EAX</code></li>
+</ol>
+<p class="hint">&gt; próxima línea · * recién ejecutada</p></div>
+<div class="debugger-pane"><h4>REGISTROS / MEMORIA (HEX)</h4><dl class="state" id="state"><div><dt>EAX</dt><dd>00000000</dd><span class="change-mark" aria-hidden="true"></span></div>
+<div><dt>EBX</dt><dd>00000003</dd><span class="change-mark" aria-hidden="true"></span></div>
+<div><dt>ECX</dt><dd>00000000</dd><span class="change-mark" aria-hidden="true"></span></div>
+<div><dt>[0x3000]</dt><dd>00000007</dd><span class="change-mark" aria-hidden="true"></span></div>
+<div><dt>[0x3004]</dt><dd>00000000</dd><span class="change-mark" aria-hidden="true"></span></div>
+</dl>
+<p class="hint">* cambió en el último paso</p></div></div>
+<div class="debugger-foot"><p id="progress" class="hint"></p>
+<div class="steps"><button id="back" type="button">Paso anterior</button><button id="forward" type="button">Ejecutar línea</button><button id="reset" type="button">Reiniciar</button></div>
+<p id="stage" role="status" aria-live="polite"></p></div></div>
+<noscript><div class="ex"><pre><code>1  MOV EAX, [0x3000]
+2  ADD EAX, EBX
+3  MOV ECX, EAX
+4  SUB EAX, 4
+5  MOV [0x3004], EAX</code></pre></div><p>Abrí la traza completa de abajo para ver los cambios sin JavaScript.</p></noscript>
 <details><summary>Ver la traza completa y por qué cambia cada valor</summary>
 <div class="scroll"><table class="mono-cell"><caption>Estado después de cada línea</caption><thead><tr><th scope="col">Estado</th><th scope="col">EAX</th><th scope="col">EBX</th><th scope="col">ECX</th><th scope="col">[0x3000]</th><th scope="col">[0x3004]</th></tr></thead><tbody>
 <tr><th scope="row">Inicial</th><td>0</td><td>3</td><td>0</td><td>7</td><td>0</td></tr>
@@ -107,8 +141,27 @@ const states=[
 [10,3,10,7,0,'Línea 3: ECX recibe una copia del 10.'],
 [6,3,10,7,0,'Línea 4: EAX baja a 6. La copia en ECX sigue en 10.'],
 [6,3,10,7,6,'Línea 5: escribimos 6 en 0x3004. EAX, EBX y ECX no cambian.']];
-const fields=[...q('state').querySelectorAll('div')];let step=0;
-function show(i){step=Math.max(0,Math.min(i,states.length-1));const a=states[step],before=states[Math.max(0,step-1)];fields.forEach((el,j)=>{el.querySelector('dd').textContent=a[j];el.dataset.changed=String(a[j]!==before[j])});q('stage').textContent=a[5];q('back').disabled=step===0;q('forward').disabled=step===states.length-1}
+const fields=[...q('state').querySelectorAll('div')];const lines=[...q('instructions').children];let step=0;
+function show(i){
+  step=Math.max(0,Math.min(i,states.length-1));
+  const a=states[step],before=states[Math.max(0,step-1)];
+  fields.forEach((el,j)=>{
+    const changed=a[j]!==before[j];
+    el.querySelector('dd').textContent=a[j].toString(16).toUpperCase().padStart(8,'0');
+    el.dataset.changed=String(changed);
+    el.querySelector('.change-mark').textContent=changed?'*':'';
+  });
+  lines.forEach((el,j)=>{
+    if(j===step) el.setAttribute('aria-current','step'); else el.removeAttribute('aria-current');
+    el.classList.toggle('last',j===step-1);
+    el.querySelector('.marker').textContent=j===step?'>  ':j===step-1?'*  ':'   ';
+  });
+  q('progress').textContent=step<lines.length?'Paso '+step+' de '+lines.length+' · próxima línea: '+(step+1):'Paso '+step+' de '+lines.length+' · fin de la traza';
+  q('stage').textContent=a[5];
+  q('back').disabled=step===0;
+  q('forward').disabled=step===states.length-1;
+}
+
 q('back').addEventListener('click',()=>show(step-1));q('forward').addEventListener('click',()=>show(step+1));q('reset').addEventListener('click',()=>show(0));show(0);
 })();
 </script></html>
